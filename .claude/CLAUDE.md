@@ -88,9 +88,11 @@ outdoor-waitlist/
   loud", and the quieter scrolling board still repeated the headline and "not looking good at
   all"). The headline is the tagline, "Let's get out humans." Brand v2.1 Part 10.6's silhouette:
   one athlete in Stadium Orange dots on the field's own 16px grid plays a sprint start, a cricket
-  drive, a football strike, a tennis serve and a badminton smash. Each strike sends a ripple
+  drive, a tennis serve, a football strike and a badminton smash. Each strike sends a ripple
   through the field; a tap skips to the next sport; the sport's name sits under the feet. Never
   put words in the hero art.
+- **Tennis and badminton never play back to back** (founder, 2026-12-04): their overhead swings
+  look alike, so football comes between them.
 - **Beside the words on phones too**, as on desktop (founder, same day); the lead and the button
   follow, all on the first screen. The swings reach further than the room beside the words, so
   `athlete.js` fades any dot that swings into the copy (`data-athlete-clear`): the words always
@@ -98,6 +100,10 @@ outdoor-waitlist/
   it would step off the right edge (football's run-up).
 - **No made-up live scores** (founder, 2026-12-03). The illustrative score ticker is gone:
   invented scores marked LIVE can be mistaken for real ones, or passed off as them.
+- **Shares carry the tagline** (founder, 2026-12-04): the title, `og:title` and the share card
+  read "Let's get out humans."; the card's subline is "One app for every sport. Out now on
+  Android." Chat apps cache the card, so its URL carries a version (`outdoor-og.png?v=2`): bump
+  it on every page whenever the card changes.
 
 ## How the site is built
 

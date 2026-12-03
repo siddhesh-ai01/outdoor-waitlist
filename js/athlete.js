@@ -1,7 +1,7 @@
 /* ==========================================================
    OUTDOOR — The athlete (the Home hero)
    One athlete, drawn in the field's own dots, plays a run of sports: a
-   sprint start, a cricket drive, a football strike, a tennis serve and a
+   sprint start, a cricket drive, a tennis serve, a football strike and a
    badminton smash, each flowing into the next. Every strike sends a ripple
    through the field. A tap on the athlete moves on to the next sport.
 
@@ -280,7 +280,10 @@ const BADMINTON = {
   ] },
 };
 
-const SEQ = [SPRINT, CRICKET, FOOTBALL, TENNIS, BADMINTON];
+/* Tennis and badminton never play back to back: their overhead swings look
+   alike, so football comes between them (founder, 2026-12-04). Cricket stays
+   second: still() picks its follow-through by time. */
+const SEQ = [SPRINT, CRICKET, TENNIS, FOOTBALL, BADMINTON];
 const TRANS = 1.05;
 
 /* Turn each act's keys into columns of numbers, and work out where its
