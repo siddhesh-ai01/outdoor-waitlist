@@ -1,33 +1,22 @@
 /* ==========================================================
    OUTDOOR — Home
-   Kick-off countdown · LED board · live waitlist count · ticker loop ·
+   Kick-off countdown · LED board · ticker loop ·
    manifesto slide · four quarters (horizontal rail on desktop, stacked on
    phones, demos on a 1.1s beat) · squad huddles · Lights out · Pune map.
    ========================================================== */
 
 import './site.js';
-import { onFrame, reduceMotion, narrow, clamp01, countUp, whenRevealed } from './motion.js';
+import { onFrame, reduceMotion, narrow, clamp01 } from './motion.js';
 import { led, squad } from './fx.js';
-import { fetchCount } from './waitlist.js';
 import { initIntro } from './intro.js';
 import { INDIA, CITIES } from './india.js';
 
 initIntro();
 const root = document.documentElement;
 
-/* ── Hero: the stadium board and the count ─────────────────────── */
+/* ── Hero: the stadium board ───────────────────────────────────── */
 const board = document.querySelector('[data-led]');
-if (board) led(board, { messages: ["Let's get out humans", 'Follow · Book · Play', 'See you outside'], cell: () => (narrow.matches ? 10 : 14) });
-
-const countWrap = document.querySelector('[data-count-wrap]');
-const countEl = countWrap?.querySelector('[data-count]');
-if (countEl) {
-  fetchCount().then((n) => {
-    if (!(n > 0)) return;                       // no number, no line
-    countWrap.classList.remove('is-loading');
-    whenRevealed(countWrap, () => countUp(countEl, n));
-  });
-}
+if (board) led(board, { messages: ["Let's get out humans", 'Follow · Book · Play', 'See you outside'] });
 
 /* ── Ticker: a second copy of each row makes the loop seamless ──── */
 document.querySelectorAll('[data-ticker]').forEach((row) => {

@@ -13,7 +13,6 @@ const root = document.documentElement;
 const KEY = 'outdoor-nav';
 const LABELS = {
   '': 'HOME', 'index.html': 'HOME', 'story.html': 'OUR STORY', 'about.html': 'OUR STORY',
-  'waitlist.html': 'WAITLIST', 'thank-you.html': 'WAITLIST',
   'privacy.html': 'PRIVACY', 'terms.html': 'TERMS', 'delete-account.html': 'DELETE ACCOUNT',
 };
 const fileOf = (url) => url.pathname.split('/').pop();

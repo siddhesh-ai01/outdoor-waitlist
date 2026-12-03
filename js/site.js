@@ -2,7 +2,7 @@
    OUTDOOR — Shared behaviour for every page
    Theme (dark by default, remembered) · the fixed dot field · header clock
    and nav capsule · page transitions · reveals and pointer effects · the
-   footer tagline · launch-day switch.
+   footer tagline.
    ========================================================== */
 
 import { CONFIG } from './config.js';
@@ -98,22 +98,6 @@ document.querySelectorAll('[data-social]').forEach((el) => {
   const url = CONFIG.social[el.dataset.social];
   if (url) el.href = url; else el.remove();
 });
-
-/* ── Launch-day switch ─────────────────────────────────────────── */
-if (CONFIG.storeUrl) {
-  root.classList.add('is-launched');
-  document.querySelectorAll('[data-cta="join"]').forEach((a) => {
-    a.href = CONFIG.storeUrl;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    const full = a.querySelector('.cta-full'), short = a.querySelector('.cta-short');
-    if (full || short) { if (full) full.textContent = 'Get the app'; if (short) short.textContent = 'Get app'; }
-    else if (!a.children.length) a.textContent = a.dataset.ctaStore || 'Get the app';   // richer links carry [data-launch-text] inside
-  });
-  document.querySelectorAll('[data-launch-text]').forEach((el) => { el.textContent = el.dataset.launchText; });
-  document.querySelectorAll('[data-launch="waitlist"]').forEach((el) => { el.hidden = true; });
-  document.querySelectorAll('[data-launch="store"]').forEach((el) => { el.hidden = false; });
-}
 
 /* ── Reveals and pointer effects ───────────────────────────────── */
 scanReveals();

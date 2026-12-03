@@ -37,7 +37,7 @@
   --font-display: 'Bebas Neue', 'DM Sans', Impact, sans-serif;               /* numbers */
   --font-label:   'Space Grotesk', 'DM Sans', ui-monospace, monospace;       /* eyebrows, chips, data */
   --font-serif:   'Cormorant Garamond', Georgia, 'Times New Roman', serif;   /* editorial accents */
-  --font-script:  'Dancing Script', cursive;                                 /* the tagline, a visitor's name */
+  --font-script:  'Dancing Script', cursive;                                 /* the footer tagline */
 
   /* Motion: everything eases out */
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);

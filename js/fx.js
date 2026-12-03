@@ -1,9 +1,8 @@
 /* ==========================================================
    OUTDOOR — Canvas effects (from the v2 prototype's outdoor-fx.js)
-   led()      the stadium board: messages scroll across a dot grid in
-              orange LEDs; dots near the pointer heat up
+   led()      the stadium board: messages drift across a dot grid,
+              orange only between them; dots near the pointer heat up
    squad()    scattered people gather into games as p goes 0 → 1
-   confetti() a burst of dots and slips in the brand and sport colours
    Every loop sleeps off-screen and in background tabs.
    ========================================================== */
 
@@ -48,79 +47,102 @@ function watch(el, L) {
   return io;
 }
 
-/* ── LED stadium board ─────────────────────────────────────────── */
+/* ── LED stadium board ─────────────────────────────────────────────
+   Toned down 2026-12-03 to the brand's dot-matrix rules (brand v2.1
+   Part 10): warm off-white letters, Stadium Orange only on the
+   separators, crisp dots with no glow, a slow drift. The letters are a
+   5×7 board face, not a font: a font sampled at seven dots tall drops
+   strokes unevenly (M read as W). The board's CSS height sets the dot
+   size: it is always nine dots tall, a blank row above and below. */
+const FACE = {
+  A: '.###.|#...#|#...#|#####|#...#|#...#|#...#', B: '####.|#...#|#...#|####.|#...#|#...#|####.',
+  C: '.###.|#...#|#....|#....|#....|#...#|.###.', D: '####.|#...#|#...#|#...#|#...#|#...#|####.',
+  E: '#####|#....|#....|####.|#....|#....|#####', F: '#####|#....|#....|####.|#....|#....|#....',
+  G: '.###.|#...#|#....|#.###|#...#|#...#|.####', H: '#...#|#...#|#...#|#####|#...#|#...#|#...#',
+  I: '###|.#.|.#.|.#.|.#.|.#.|###', J: '..###|...#.|...#.|...#.|...#.|#..#.|.##..',
+  K: '#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#', L: '#....|#....|#....|#....|#....|#....|#####',
+  M: '#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#', N: '#...#|#...#|##..#|#.#.#|#..##|#...#|#...#',
+  O: '.###.|#...#|#...#|#...#|#...#|#...#|.###.', P: '####.|#...#|#...#|####.|#....|#....|#....',
+  Q: '.###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#', R: '####.|#...#|#...#|####.|#.#..|#..#.|#...#',
+  S: '.####|#....|#....|.###.|....#|....#|####.', T: '#####|..#..|..#..|..#..|..#..|..#..|..#..',
+  U: '#...#|#...#|#...#|#...#|#...#|#...#|.###.', V: '#...#|#...#|#...#|#...#|#...#|.#.#.|..#..',
+  W: '#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.', X: '#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#',
+  Y: '#...#|#...#|.#.#.|..#..|..#..|..#..|..#..', Z: '#####|....#|...#.|..#..|.#...|#....|#####',
+  "'": '#|#|.|.|.|.|.', '·': '.|.|.|#|.|.|.', '.': '.|.|.|.|.|.|#', '!': '#|#|#|#|#|.|#',
+  '-': '...|...|...|###|...|...|...', '•': '...|...|###|###|###|...|...', ' ': '..|..|..|..|..|..|..',
+};
+
 export function led(cv, opts = {}) {
   const messages = opts.messages || ["Let's get out humans"];
-  const cellFor = typeof opts.cell === 'function' ? opts.cell : () => opts.cell || 14;
-  let g, cell, cols, rows, strip = [], stripLen = 1, off = 0, ptr = null, ptrA = 0, built = false;
+  const ROWS = 9;
+  const SPEED = opts.speed || 0.008;       // columns per ms
+  let g, cell, cols, off = 0, ptr = null, ptrA = 0;
+
+  // The message strip, one column of dots at a time: 0 off, 1 letter, 2 separator.
+  // Anything outside the face is a space.
+  const strip = [];
+  const put = (ch, v) => {
+    const rows = (FACE[ch] || FACE[' ']).split('|');
+    for (let x = 0; x < rows[0].length; x++) {
+      const col = new Uint8Array(ROWS);
+      for (let r = 0; r < 7; r++) if (rows[r][x] === '#') col[r + 1] = v;
+      strip.push(col);
+    }
+    strip.push(new Uint8Array(ROWS));
+  };
+  for (const m of messages) {
+    for (const ch of m.toUpperCase()) put(ch, 1);
+    put(' ', 0); put('•', 2); put(' ', 0); put(' ', 0);
+  }
+  const stripLen = strip.length;
 
   function build() {
     g = fit(cv);
-    cell = cellFor();
+    cell = g.h / ROWS;
     cols = Math.ceil(g.w / cell) + 1;
-    rows = Math.max(7, Math.floor(g.h / cell));
-    const textRows = rows - 2;
-    const fs = Math.round(textRows / 0.7);
-    const oc = document.createElement('canvas'), ox = oc.getContext('2d', { willReadFrequently: true });
-    ox.font = `${fs}px "Bebas Neue", Impact, sans-serif`;
-    const text = messages.map((m) => m.toUpperCase()).join('   •   ') + '   •   ';
-    const tw = Math.ceil(ox.measureText(text).width) + 2;
-    oc.width = tw; oc.height = rows;
-    ox.font = `${fs}px "Bebas Neue", Impact, sans-serif`;
-    ox.textBaseline = 'alphabetic';
-    ox.fillStyle = '#000';
-    ox.fillText(text, 0, 1 + textRows);
-    const data = ox.getImageData(0, 0, tw, rows).data;
-    strip = [];
-    for (let c = 0; c < tw; c++) {
-      const col = new Uint8Array(rows);
-      for (let r = 0; r < rows; r++) col[r] = data[(r * tw + c) * 4 + 3] > 120 ? 1 : 0;
-      strip.push(col);
-    }
-    stripLen = strip.length;
-    built = true;
     draw(16);
   }
 
   function draw(dt) {
-    if (!built) return;
+    if (!g) return;
     const { ctx, w, h } = g;
-    if (!reduce.matches) off += dt * 0.018;
+    if (!reduce.matches) off += dt * SPEED;
     ptrA += ((ptr ? 1 : 0) - ptrA) * Math.min(1, dt / 120);
     ctx.clearRect(0, 0, w, h);
-    const y0 = (h - rows * cell) / 2;
     const base = Math.floor(off), frac = off - base;
     const light = isLight();
-    const lit = new Path2D(), dim = new Path2D(), hot = [];
+    const rOn = cell * 0.34, rOff = cell * 0.12;
+    const lit = new Path2D(), sep = new Path2D(), dim = new Path2D(), hot = [];
     for (let c = 0; c < cols; c++) {
       const sc = strip[(base + c) % stripLen];
       const x = (c - frac) * cell + cell / 2;
-      for (let r = 0; r < rows; r++) {
-        const y = y0 + r * cell + cell / 2;
+      for (let r = 0; r < ROWS; r++) {
+        const y = r * cell + cell / 2;
         let boost = 0;
         if (ptr && ptrA > 0.01) {
           const d = Math.hypot(x - ptr.x, y - ptr.y);
           if (d < cell * 6) boost = (1 - d / (cell * 6)) * ptrA;
         }
-        if (sc[r]) {
-          if (boost > 0.05) hot.push([x, y, boost, 1]);
-          else { lit.moveTo(x + cell * 0.36, y); lit.arc(x, y, cell * 0.36, 0, 6.2832); }
-        } else if (boost > 0.05) hot.push([x, y, boost, 0]);
-        else { dim.moveTo(x + cell * 0.14, y); dim.arc(x, y, cell * 0.14, 0, 6.2832); }
+        const v = sc[r];
+        if (boost > 0.05) hot.push([x, y, boost, v]);
+        else if (v === 1) { lit.moveTo(x + rOn, y); lit.arc(x, y, rOn, 0, 6.2832); }
+        else if (v === 2) { sep.moveTo(x + rOn, y); sep.arc(x, y, rOn, 0, 6.2832); }
+        else { dim.moveTo(x + rOff, y); dim.arc(x, y, rOff, 0, 6.2832); }
       }
     }
     ctx.fillStyle = light ? 'rgba(10,10,10,0.07)' : 'rgba(242,237,232,0.07)';
     ctx.fill(dim);
-    ctx.shadowColor = 'rgba(255,78,0,0.55)';
-    ctx.shadowBlur = cell * 0.7;
-    ctx.fillStyle = ORANGE;
+    ctx.fillStyle = light ? 'rgba(10,10,10,0.8)' : 'rgba(242,237,232,0.82)';
     ctx.fill(lit);
-    ctx.shadowBlur = 0;
-    for (const [x, y, b, on] of hot) {
+    ctx.fillStyle = ORANGE;
+    ctx.fill(sep);
+    // Dots near the pointer heat up: letters turn orange, the empty grid brightens.
+    for (const [x, y, b, v] of hot) {
       ctx.beginPath();
-      if (on) { ctx.fillStyle = `rgba(255,${78 + Math.round(b * 90)},${Math.round(b * 40)},1)`; ctx.arc(x, y, cell * (0.36 + 0.1 * b), 0, 6.2832); }
-      else { ctx.fillStyle = light ? `rgba(10,10,10,${0.07 + 0.3 * b})` : `rgba(242,237,232,${0.07 + 0.35 * b})`; ctx.arc(x, y, cell * (0.14 + 0.14 * b), 0, 6.2832); }
+      if (v) { ctx.globalAlpha = 0.55 + 0.45 * b; ctx.fillStyle = ORANGE; ctx.arc(x, y, rOn * (1 + 0.2 * b), 0, 6.2832); }
+      else { ctx.fillStyle = light ? `rgba(10,10,10,${0.07 + 0.25 * b})` : `rgba(242,237,232,${0.07 + 0.3 * b})`; ctx.arc(x, y, rOff * (1 + b), 0, 6.2832); }
       ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -141,7 +163,7 @@ export function led(cv, opts = {}) {
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => build()) : null;
   ro?.observe(cv);
   document.addEventListener('outdoor:theme', () => draw(0));
-  (document.fonts ? document.fonts.load('40px "Bebas Neue"') : Promise.resolve()).then(build, build);
+  build();
   return { destroy() { L.stop(); ro?.disconnect(); io?.disconnect(); } };
 }
 
@@ -225,43 +247,5 @@ export function squad(cv) {
   return {
     set(v) { p = v; if (reduce.matches) L.kick(); },
     destroy() { L.stop(); ro?.disconnect(); io?.disconnect(); },
-  };
-}
-
-/* ── Confetti ──────────────────────────────────────────────────── */
-export function confetti(cv) {
-  const COLORS = [ORANGE, '#F7B300', '#06C27A', '#1EAEFF', '#FF3B3B', '#6C3FC4', '#00BFA5'];
-  let g = fit(cv), parts = [], raf = 0, last = 0;
-  const frame = (now) => {
-    raf = 0;
-    const dt = Math.min(64, now - (last || now) || 16); last = now;
-    const { ctx, w, h } = g;
-    ctx.clearRect(0, 0, w, h);
-    const k = dt / 16;
-    parts = parts.filter((q) => q.life > 0);
-    for (const q of parts) {
-      q.vy += 0.22 * k; q.vx *= 0.985; q.x += q.vx * k; q.y += q.vy * k; q.life -= dt; q.rot += q.vr * k;
-      ctx.globalAlpha = Math.max(0, Math.min(1, q.life / 500));
-      ctx.fillStyle = q.c;
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
-      if (q.sq) ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.5);
-      else { ctx.beginPath(); ctx.arc(0, 0, q.s / 2, 0, 6.2832); ctx.fill(); }
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
-    if (parts.length) raf = requestAnimationFrame(frame);
-    else last = 0;
-  };
-  window.addEventListener('resize', () => { g = fit(cv); });
-  return {
-    burst(x, y, n = 140) {
-      if (reduce.matches) return;
-      g = fit(cv);
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * 6.283, s = 4 + Math.random() * 11;
-        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, c: COLORS[i % COLORS.length], s: 5 + Math.random() * 7, sq: Math.random() > 0.5, life: 1400 + Math.random() * 900, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
-      }
-      if (!raf) raf = requestAnimationFrame(frame);
-    },
   };
 }
