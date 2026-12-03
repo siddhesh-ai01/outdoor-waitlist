@@ -29,7 +29,7 @@ outdoor-waitlist/
 ├── index.html            ← Home: athlete hero · manifesto · four quarters · squad · Lights out · Pune map · Get the app · next
 ├── story.html            ← Our story: opener (orbit) · half-time talk · red cards · three phases · Ask the ref (FAQ) · Get the app
 ├── 404.html              ← VAR "Offside." error page; GitHub Pages serves it at any missing path (root-relative URLs only). Never linked.
-├── privacy.html · terms.html · delete-account.html   ← Legal pages (also the app's store links)
+├── privacy.html · terms.html · refund.html · pricing.html · contact.html · delete-account.html   ← Legal pages (privacy, terms and delete-account are also the app's links)
 ├── about.html · waitlist.html · thank-you.html   ← Redirect stubs (→ story.html; the old waitlist pages → Home)
 ├── favicon.svg · site.webmanifest · robots.txt · sitemap.xml · CNAME
 │
@@ -126,7 +126,17 @@ outdoor-waitlist/
   (`.intro` once matched `<html>` and blanked the page). Generic modifiers collide too: `.next`
   is the "Next up" card, so the timeline uses `.is-next`.
 
+## Who runs Outdoor (founder, 2026-12-04)
+
+- The legal pages say Outdoor is run **from Amravati, Maharashtra, India, by Siddhesh Haware**,
+  who is also the grievance officer. Never the middle name or the street address: both sat on
+  four pages from 2026-11-27, for a Razorpay website review that turned out not to be needed.
+  Play's listing shows the same name and country.
+- On the privacy policy and the terms it comes **last**, never in the opening lines.
+- Play and the IT Rules don't need an address: Play wants the developer and a privacy contact,
+  the IT Rules a named grievance officer and how to reach them. Paid booking will (the
+  E-Commerce Rules want a geographic address): use a business address then, not a home one.
+
 ## Still to fill in
 
-- Outdoor isn't registered yet, so the legal pages name no legal entity or address
-  ("Outdoor is based in India"); add them once it is. Grievance officer: Siddhesh.
+- Outdoor isn't registered yet, so the legal pages name no legal entity; add it once it is.
