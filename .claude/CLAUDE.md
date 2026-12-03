@@ -26,7 +26,7 @@ No build step: what is in the repo is what is served. No third-party requests.
 
 ```
 outdoor-waitlist/
-├── index.html            ← Home: athlete hero · ticker · manifesto · four quarters · squad · Lights out · Pune map · Get the app · next
+├── index.html            ← Home: athlete hero · manifesto · four quarters · squad · Lights out · Pune map · Get the app · next
 ├── story.html            ← Our story: opener (orbit) · half-time talk · red cards · three phases · Ask the ref (FAQ) · Get the app
 ├── 404.html              ← VAR "Offside." error page; GitHub Pages serves it at any missing path (root-relative URLs only). Never linked.
 ├── privacy.html · terms.html · delete-account.html   ← Legal pages (also the app's store links)
@@ -84,14 +84,20 @@ outdoor-waitlist/
   tab, written into the HTML so it works without JS. Android only: no App Store badge.
 - **The waitlist is closed.** Its old URLs redirect Home. The privacy policy now promises the
   sign-ups one launch email and then deletion: the Google Sheet goes once that email is sent.
-- **The hero is the athlete, not text** (founder, 2026-12-03: the neon banner was "very loud",
-  and the quieter scrolling board still repeated the headline and "not looking good at all").
-  Brand v2.1 Part 10.6's silhouette: one athlete in Stadium Orange dots on the field's own 16px
-  grid plays a sprint start, a cricket drive, a football strike, a tennis serve and a badminton
-  smash. Each strike sends a ripple through the field; a tap skips to the next sport; the sport's
-  name sits under the feet. Never put words in the hero art. Off-centre right on desktop; on
-  phones above the copy, sized so the first screen holds it and the whole headline. The camera
-  frames each sport's reach, so it pulls back for the overhead shots.
+- **The hero is the athlete beside the tagline** (founder, 2026-12-03: the neon banner was "very
+  loud", and the quieter scrolling board still repeated the headline and "not looking good at
+  all"). The headline is the tagline, "Let's get out humans." Brand v2.1 Part 10.6's silhouette:
+  one athlete in Stadium Orange dots on the field's own 16px grid plays a sprint start, a cricket
+  drive, a football strike, a tennis serve and a badminton smash. Each strike sends a ripple
+  through the field; a tap skips to the next sport; the sport's name sits under the feet. Never
+  put words in the hero art.
+- **Beside the words on phones too**, as on desktop (founder, same day); the lead and the button
+  follow, all on the first screen. The swings reach further than the room beside the words, so
+  `athlete.js` fades any dot that swings into the copy (`data-athlete-clear`): the words always
+  stay in front. The camera frames each sport's height and centre, and slides with the body if
+  it would step off the right edge (football's run-up).
+- **No made-up live scores** (founder, 2026-12-03). The illustrative score ticker is gone:
+  invented scores marked LIVE can be mistaken for real ones, or passed off as them.
 
 ## How the site is built
 
@@ -105,8 +111,9 @@ outdoor-waitlist/
   will rest, so a line just above the fold still shows on load), the lanes page transition,
   the first-visit countdown, cursor ring + magnetic buttons + tilt (fine pointers only). All of it
   is off under reduced motion, and content is visible without JS (CSS failsafes).
-- **Phones:** one breakpoint at 860px (as in the prototype). Check 320, 360, 390, 768 and 1024+,
-  in both themes; no sideways scroll.
+- **Phones:** one breakpoint at 860px (as in the prototype); the header also tightens below
+  380px, the width the full one needs. Check 320, 360, 390, 768 and 1024+, in both themes; no
+  sideways scroll.
 - **Keep it sparse:** a fact appears once per page; no unverifiable numbers or claims.
 - **Class-name traps:** `<html>` carries state classes (`js`, `intro`, `nav-in`, `pt-cover`,
   `pt-out`, `has-cursor`, `rv-ready`) — never give an element one of those names

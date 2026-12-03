@@ -110,7 +110,7 @@ main, .ftr { position: relative; z-index: 1; }
 [data-mag] { display: inline-flex; will-change: transform; }
 
 /* ── Brand lockup ──────────────────────────────────────────────── */
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
+.brand { display: flex; flex: none; align-items: center; gap: 10px; color: var(--text-primary); }
 .glyph { height: 24px; width: auto; color: var(--text-primary); flex: none; }
 .wordmark { font: 700 21px/1 var(--font-sans); letter-spacing: 0.3px; color: var(--text-primary); }
 .wordmark .o { color: var(--stadium-orange); }
@@ -176,7 +176,9 @@ main, .ftr { position: relative; z-index: 1; }
   .btn-nav .cta-full { display: none; }
   .btn-nav .cta-short { display: inline; }
 }
-@media (max-width: 359.98px) {
+/* The full header needs ~374px. Narrower, it tightens; the logo never shrinks
+   (at 360 it was squeezed to a 2px sliver). */
+@media (max-width: 379.98px) {
   .hdr { padding: 0 8px; }
   .hdr-pane { padding: 0 6px 0 14px; gap: 6px; }
   .hdr-nav { --item-w: 54px; gap: 2px; }
@@ -281,8 +283,6 @@ html.nav-in.pt-out .pt-label { opacity: 0; transform: translateY(-20px); transit
 html.nav-in:not(.pt-js) .pt { animation: od-hide 400ms ease-out 2.5s forwards; }   /* never strand the page */
 
 /* ── Keyframes ─────────────────────────────────────────────────── */
-@keyframes od-marquee   { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes od-marquee-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @keyframes od-spin      { to { transform: rotate(360deg); } }
 @keyframes od-pulse     { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(3.2); opacity: 0; } }
 @keyframes od-comet     { 0% { transform: translate(0, 0); opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(var(--odx, 0px), var(--ody, 0px)); opacity: 0; } }

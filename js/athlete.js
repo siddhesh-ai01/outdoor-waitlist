@@ -11,8 +11,10 @@
    skeleton of capsules (legs and the bat's second hand by IK), moved by
    hand-set keyframes; each grid dot takes its size from its distance to the
    body. It draws on a canvas in the fixed field, so its dots replace the
-   field's. The camera frames each sport's reach. One still frame under
-   reduced motion, and nothing runs while the hero is off screen.
+   field's. The camera frames each sport's reach. The swings reach further
+   than the room beside the words on a phone, so any dot that swings into
+   the copy fades out: the words always stay in front. One still frame
+   under reduced motion, and nothing runs while the hero is off screen.
 
    Editing a pose: draw the keys as plain capsules first (the exported
    _debug.figure over a range of frameAt times) — at dot resolution a wrong
@@ -332,14 +334,24 @@ for (const act of SEQ) {
     }
     act.ball.path = act.ball.segs(act.hit.at, R);
   }
-  // How high the act reaches (body and kit, not the ball): the camera frames to it.
-  let top = 0;
+  // How high the act reaches (body and kit, not the ball), and where the body
+  // alone sits across on average (a sprinter leans far forward, a server
+  // stands back): the camera frames to both.
+  let top = 0, mid = 0, n = 0;
   for (let t = 0; t <= act.dur; t += 0.04) {
-    const p = actPose(act, t), out = [];
+    const p = actPose(act, t), out = [], bare = [];
     figure(p, propsOf(act, 1, p[14]), out);
     for (let o = 0; o < out.length; o += 7) top = Math.max(top, out[o + 1] + out[o + 4], out[o + 3] + out[o + 5]);
+    figure(p, [], bare);
+    let lo = Infinity, hi = -Infinity;
+    for (let o = 0; o < bare.length; o += 7) {
+      lo = Math.min(lo, bare[o] - bare[o + 4], bare[o + 2] - bare[o + 5]);
+      hi = Math.max(hi, bare[o] + bare[o + 4], bare[o + 2] + bare[o + 5]);
+    }
+    mid += (lo + hi) / 2; n++;
   }
   act.reach = top;
+  act.mid = mid / n;
 }
 const LOOP = SEQ.reduce((s, a) => s + a.dur + TRANS, 0);
 
@@ -358,8 +370,8 @@ function ballAt(act, t, arms) {
 
 /* Everything at time T (seconds into the loop): the shapes in body units
    (the body's first, nBody of them, then the ball's), the pose, the act and
-   its clock, and the height the camera frames. `from` overrides the pose a
-   transition starts from (a tap mid-act). */
+   its clock, and what the camera frames (reach up, mid across). `from`
+   overrides the pose a transition starts from (a tap mid-act). */
 export function frameAt(T, from = null) {
   let t = ((T % LOOP) + LOOP) % LOOP;
   const prims = [];
@@ -381,7 +393,7 @@ export function frameAt(T, from = null) {
           cap(prims, q[0], q[1], q[0], q[1], r * (0.55 + 0.4 * f), r * (0.55 + 0.4 * f), ball[2] * f * 0.85);
         }
       }
-      return { prims, nBody, pose, act: i, t, lift: fig.lift, ball, reach: act.reach };
+      return { prims, nBody, pose, act: i, t, lift: fig.lift, ball, reach: act.reach, mid: act.mid };
     }
     t -= act.dur;
     if (t < TRANS) {
@@ -391,8 +403,9 @@ export function frameAt(T, from = null) {
       const pose = mix(a, next.first, easeInOut(u), true);
       const props = [...propsOf(act, 1 - smooth(0, 0.55, u), a[14]), ...propsOf(next, smooth(0.45, 1, u), next.first[14])];
       const fig = figure(pose, props, prims);
-      const reach = act.reach + (next.reach - act.reach) * easeInOut(u);
-      return { prims, nBody: prims.length / 7, pose, act: i, t: act.dur + t, trans: true, lift: fig.lift, ball: null, reach };
+      const e = easeInOut(u);
+      const reach = act.reach + (next.reach - act.reach) * e, mid = act.mid + (next.mid - act.mid) * e;
+      return { prims, nBody: prims.length / 7, pose, act: i, t: act.dur + t, trans: true, lift: fig.lift, ball: null, reach, mid };
     }
     t -= TRANS;
   }
@@ -417,10 +430,15 @@ function level(d) {
    sport played on the ground is at most ~1.3× the size of an overhead one
    (~1.45× on phones, where every dot of height counts). */
 const SPAN_MIN = 9.9, SPAN_MIN_PHONE = 8.8;
+/* Around the copy: clear for PAD px, then dots shrink in over FEATHER px. */
+const PAD = 6, FEATHER = 28;
 
 export function athlete(stage, opts = {}) {
   const host = opts.host || document.querySelector('.field');
   const hero = stage.closest('section') || stage.parentElement;
+  // What the dots keep clear of: each block of the copy, and a title line by line.
+  const copy = [...(hero.querySelector('[data-athlete-clear]')?.children || [])]
+    .flatMap((el) => { const lines = el.querySelectorAll('.ln'); return lines.length ? [...lines] : [el]; });
   if (!host) return null;
   const doc = document.documentElement;
   const cv = document.createElement('canvas');
@@ -434,7 +452,7 @@ export function athlete(stage, opts = {}) {
   let started = false, onScreen = true, from = null, scan = 0;
   const ripples = [];   // { x, y (px from the stage's corner), t0 (clock) }
   let px = null, py = null;
-  let map = null, glow = null;
+  let map = null, glow = null, ax = 0.62, pan = 0;
 
   function size() {
     const r = host.getBoundingClientRect();
@@ -443,6 +461,7 @@ export function athlete(stage, opts = {}) {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
+    ax = parseFloat(getComputedStyle(stage).getPropertyValue('--ax')) || 0.62;
     theme();
   }
   function theme() {
@@ -451,14 +470,23 @@ export function athlete(stage, opts = {}) {
   }
 
   /* Body units → screen px, mirrored so the athlete faces the headline. The
-     camera frames the act's reach, pulling back for the overhead shots; the
-     feet stand on the stage's floor 62% across (60% on phones; .stage-tag
-     sits there). */
+     camera frames the act's reach, pulling back for the overhead shots, and
+     stands the body's middle on the stage's floor --ax of the way across
+     (home.css, where .stage-tag reads it too), give or take the pan. */
   function mapping(f) {
     const r = stage.getBoundingClientRect();
     const tight = r.width < 600;
     const s = r.height / Math.max(tight ? SPAN_MIN_PHONE : SPAN_MIN, f.reach + 0.55);
-    return { s, ox: r.left + r.width * (tight ? 0.6 : 0.62), gy: r.bottom - s * 0.45, left: r.left, top: r.top, tight };
+    return { s, ox: r.left + r.width * ax + f.mid * s + pan, gy: r.bottom - s * 0.45, left: r.left, top: r.top, tight };
+  }
+  /* The pan: on a phone the body itself can step off the right edge (the
+     run-up to the football starts 1.9 units back). Then the view slides
+     with it and eases back; a swinging limb or the kit may still leave. */
+  function follow(f, dt) {
+    const m = mapping(f), p = f.pose;
+    const back = Math.min(p[0], p[8], p[11], shoulderOf(p[0], p[1], p[2])[0]) - 0.6;
+    const want = Math.min(0, W - 10 - (m.ox - pan - back * m.s));
+    pan += (want - pan) * (dt ? 1 - Math.exp(-dt * 5) : 1);
   }
   const X = (x) => map.ox - x * map.s;
   const Y = (y) => map.gy - y * map.s;
@@ -494,6 +522,21 @@ export function athlete(stage, opts = {}) {
       if (i === f.nBody - 1) { bx0 = x0; by0 = y0; bx1 = x1; by1 = y1; }
     }
 
+    // The copy's boxes, which the athlete's dots fade out in front of.
+    const keep = [];
+    for (const el of copy) {
+      const b = el.getBoundingClientRect();
+      if (b.width && b.height) keep.push(b.left - PAD, b.top - PAD, b.right + PAD, b.bottom + PAD);
+    }
+    const cover = (cx, cy) => {
+      let m = 0;
+      for (let k = 0; k < keep.length; k += 4) {
+        const dx = Math.max(keep[k] - cx, 0, cx - keep[k + 2]), dy = Math.max(keep[k + 1] - cy, 0, cy - keep[k + 3]);
+        if (dx < FEATHER && dy < FEATHER) m = Math.max(m, 1 - Math.hypot(dx, dy) / FEATHER);
+      }
+      return m;
+    };
+
     // The athlete: which grid dots it takes, and how big each one is.
     const scanY = scan < 1 ? y1 - scan * (y1 - y0 + 80) : -Infinity;
     const ca = Math.max(0, Math.floor(x0 / GRID)), cb = Math.min(Math.ceil(W / GRID), Math.ceil(x1 / GRID));
@@ -517,6 +560,7 @@ export function athlete(stage, opts = {}) {
         }
         if (scan < 1 && cy - scanY < 28) lam += 0.9 * (1 - (cy - scanY) / 28);
         if (lam < 0.72) continue;
+        if (keep.length) { lam -= 4 * cover(cx, cy); if (lam < 0.72) continue; }
         const fl = Math.floor(lam), lv = Math.min(4, fl + smooth(0.72, 1, lam - fl));
         put(body, cx, cy, lv, 0.42 + 0.108 * lv);
         taken.add(r * 4096 + c);
@@ -609,6 +653,7 @@ export function athlete(stage, opts = {}) {
     if (scan > 0.55) T += dt;
     const f = frameAt(T, from);
     if (from && !(f.trans && f.act === from.act)) from = null;
+    follow(f, dt);
     if (prevT < T) {
       const a = frameAt(prevT, from);
       const act = SEQ[f.act];
@@ -640,6 +685,7 @@ export function athlete(stage, opts = {}) {
   function still() {
     if (!started) return;
     scan = 1;
+    pan = 0;
     const f = frameAt(SPRINT.dur + TRANS + 2.0);   // the cricket drive, finished
     draw(onScreen ? f : null);
     caption(f);

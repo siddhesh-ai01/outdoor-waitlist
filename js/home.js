@@ -1,8 +1,8 @@
 /* ==========================================================
    OUTDOOR — Home
-   Kick-off countdown · the athlete · ticker loop ·
-   manifesto slide · four quarters (horizontal rail on desktop, stacked on
-   phones, demos on a 1.1s beat) · squad huddles · Lights out · Pune map.
+   Kick-off countdown · the athlete · manifesto slide · four quarters
+   (horizontal rail on desktop, stacked on phones, demos on a 1.1s beat) ·
+   squad huddles · Lights out · Pune map.
    ========================================================== */
 
 import './site.js';
@@ -18,12 +18,6 @@ const root = document.documentElement;
 /* ── Hero: the athlete ─────────────────────────────────────────── */
 const stage = document.querySelector('[data-athlete]');
 if (stage) athlete(stage);
-
-/* ── Ticker: a second copy of each row makes the loop seamless ──── */
-document.querySelectorAll('[data-ticker]').forEach((row) => {
-  Array.from(row.children).forEach((pill) => row.append(pill.cloneNode(true)));
-  row.classList.add('is-looping');
-});
 
 /* ── Manifesto: the lines slide against each other ─────────────── */
 const slideSections = document.querySelectorAll('[data-slides]');
