@@ -51,12 +51,22 @@ export function scanReveals(scope = document) {
   });
   requestFrame();
 }
+/* Judged where the element will rest, not where it waits: it starts its rise
+   lower down (base.css: translateY(var(--rvy, 28px))), and a line just above
+   the fold would otherwise wait below it until the page scrolled. */
+function restingTop(el, r) {
+  if (el._rise == null) {
+    const v = getComputedStyle(el).getPropertyValue('--rvy').trim();
+    el._rise = v ? parseFloat(v) || 0 : 28;
+  }
+  return r.top - el._rise;
+}
 onFrame((vh) => {
   if (hold || !pending.size) return;
   for (const el of pending) {
     if (!el.isConnected) { pending.delete(el); continue; }
     const r = el.getBoundingClientRect();
-    if ((r.width || r.height) && r.top < vh * 0.92 && r.bottom > -40) { show(el); pending.delete(el); }
+    if ((r.width || r.height) && restingTop(el, r) < vh * 0.92 && r.bottom > -40) { show(el); pending.delete(el); }
   }
 });
 /** Run fn once el has revealed (now, if it already has). */

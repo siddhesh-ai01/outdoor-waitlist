@@ -1,22 +1,23 @@
 /* ==========================================================
    OUTDOOR — Home
-   Kick-off countdown · LED board · ticker loop ·
+   Kick-off countdown · the athlete · ticker loop ·
    manifesto slide · four quarters (horizontal rail on desktop, stacked on
    phones, demos on a 1.1s beat) · squad huddles · Lights out · Pune map.
    ========================================================== */
 
 import './site.js';
 import { onFrame, reduceMotion, narrow, clamp01 } from './motion.js';
-import { led, squad } from './fx.js';
+import { squad } from './fx.js';
+import { athlete } from './athlete.js';
 import { initIntro } from './intro.js';
 import { INDIA, CITIES } from './india.js';
 
 initIntro();
 const root = document.documentElement;
 
-/* ── Hero: the stadium board ───────────────────────────────────── */
-const board = document.querySelector('[data-led]');
-if (board) led(board, { messages: ["Let's get out humans", 'Follow · Book · Play', 'See you outside'] });
+/* ── Hero: the athlete ─────────────────────────────────────────── */
+const stage = document.querySelector('[data-athlete]');
+if (stage) athlete(stage);
 
 /* ── Ticker: a second copy of each row makes the loop seamless ──── */
 document.querySelectorAll('[data-ticker]').forEach((row) => {

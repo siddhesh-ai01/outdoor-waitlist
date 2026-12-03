@@ -44,6 +44,7 @@
   <link rel="modulepreload" href="js/motion.js">
   <link rel="modulepreload" href="js/field.js">
   <link rel="modulepreload" href="js/fx.js">
+  <link rel="modulepreload" href="js/athlete.js">
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Organization","name":"Outdoor","url":"https://www.theoutdoor.in/","logo":"https://www.theoutdoor.in/assets/images/icons/icon-512.png","slogan":"Let's get out humans","email":"team@theoutdoor.in","sameAs":["https://www.linkedin.com/company/theoutdoor/"]}
   </script>
@@ -95,29 +96,25 @@
 
 <main id="main">
 
-  <!-- ═══ HERO: the stadium board ═══ -->
+  <!-- ═══ HERO: the athlete (js/athlete.js draws it in the field) ═══ -->
   <section class="hero" data-field-zone aria-labelledby="hero-title">
-    <div class="wrap hero-top">
-      <span class="chip-pill" data-rv="0"><span class="live-dot" aria-hidden="true"></span>Out now · Android</span>
-    </div>
-    <div class="board" data-rv="1" data-rvy="0">
-      <canvas class="board-led" data-led data-cur="PLAY" aria-hidden="true"></canvas>
-      <span class="board-tag tl" aria-hidden="true">BOARD 01</span>
-      <span class="board-tag br" aria-hidden="true">NOW SHOWING</span>
-    </div>
-    <div class="wrap hero-bottom">
-      <h1 class="hero-title" id="hero-title">
-        <span data-rv="2" data-rvy="60">Follow</span> <span data-rv="2" data-rvy="60">it.</span>
-        <span data-rv="3" data-rvy="60">Book</span> <span data-rv="3" data-rvy="60">it.</span>
-        <span data-rv="4" data-rvy="60">Play</span> <span data-rv="4" data-rvy="60">it.</span>
-        <span class="muted" data-rv="5" data-rvy="60">Together.</span>
-      </h1>
-      <div class="hero-side">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="chip-pill" data-rv="0"><span class="live-dot" aria-hidden="true"></span>Out now · Android</span>
+        <h1 class="hero-title" id="hero-title">
+          <span class="ln"><span data-rv="1" data-rvy="60">Follow</span> <span data-rv="1" data-rvy="60">it.</span></span>
+          <span class="ln"><span data-rv="2" data-rvy="60">Book</span> <span data-rv="2" data-rvy="60">it.</span></span>
+          <span class="ln"><span data-rv="3" data-rvy="60">Play</span> <span data-rv="3" data-rvy="60">it.</span></span>
+          <span class="ln muted"><span data-rv="4" data-rvy="60">Together.</span></span>
+        </h1>
         <p class="lead" data-rv="5">One app for the fans, players and friends who make sport happen, from the final over to Sunday's five-a-side.</p>
         <div class="hero-actions" data-rv="6">
           <span class="glow" data-mag><a class="btn btn-primary btn-big" href="https://play.google.com/store/apps/details?id=in.theoutdoor.app" target="_blank" rel="noopener" data-cur="GET">Get the app</a></span>
           <a class="arrow-link" href="story.html" data-cur="READ">Our story<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
         </div>
+      </div>
+      <div class="hero-stage" data-athlete data-rv="1" data-rvy="0" data-cur="NEXT" aria-hidden="true">
+        <span class="stage-tag" data-athlete-tag>Athletics</span>
       </div>
     </div>
   </section>
