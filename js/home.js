@@ -181,7 +181,8 @@ onFrame((vh) => {
   const cv = box.querySelector('.map-dots');
   const layer = box.querySelector('.map-cities');
   const shape = new Path2D(INDIA.path);
-  const WEST = new Set(['Mumbai', 'Bengaluru', 'Ahmedabad', 'Kochi']);   // labels on the sea side
+  // Labels on the left: on the sea side, or clear of a neighbour to the east (Amravati, Nagpur).
+  const WEST = new Set(['Mumbai', 'Bengaluru', 'Ahmedabad', 'Kochi', 'Amravati']);
   const markers = CITIES.map(([name, x, y, first], k) => {
     const el = document.createElement('span');
     el.className = `map-city${first ? ' first' : ''}${WEST.has(name) ? ' west' : ''}`;
